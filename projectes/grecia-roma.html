@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grecia y Roma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: one centered game card on warm sandstone; lapis blue + gold accents; five parts chosen from the start screen */
+:root{
+  --bg:#f5eedf; --paper:#fffdf8; --ink:#2a2219; --muted:#76695a; --line:#e6dac2;
+  --accent:#1f4e9c; --accent-ink:#ffffff; --sun:#e0a82e; --good:#14905a; --good-bg:#dff5ea;
+  --bad:#d33c3c; --bad-bg:#fde6e6; --chip:#efe5cf; --gre:#1f6fb2; --rom:#b3362f;
+  --display:"Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1b1712; --paper:#262019; --ink:#f4ecdc; --muted:#c2b39c; --line:#3f3529;
+  --accent:#7fa6ee; --accent-ink:#0f1830; --sun:#f0c25a; --good:#4fd18f; --good-bg:#163527;
+  --bad:#ff7b7b; --bad-bg:#3d1e24; --chip:#352c22; --gre:#6fb2f0; --rom:#f07a6f; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#1b1712; --paper:#262019; --ink:#f4ecdc; --muted:#c2b39c; --line:#3f3529;
+  --accent:#7fa6ee; --accent-ink:#0f1830; --sun:#f0c25a; --good:#4fd18f; --good-bg:#163527;
+  --bad:#ff7b7b; --bad-bg:#3d1e24; --chip:#352c22; --gre:#6fb2f0; --rom:#f07a6f; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 40px;
+  background-image:repeating-linear-gradient(0deg, transparent 0 46px, color-mix(in srgb, var(--line) 60%, transparent) 46px 48px)}
+[hidden]{display:none!important}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back{flex-basis:100%;font-family:var(--display);font-weight:600;color:var(--accent);text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,5vw,2.3rem);margin:0;line-height:1.1}
+h1 span{background:var(--sun);color:#2a2219;padding:0 .25em;border-radius:6px;display:inline-block;transform:rotate(-2deg)}
+h2{font-family:var(--display);font-weight:600;font-size:1.35rem;margin:0;text-wrap:balance}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 6px 0 var(--line)}
+.muted{color:var(--muted)} .small{font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font-family:var(--display);font-weight:600;font-size:1.05rem;border:none;border-radius:12px;padding:12px 20px;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 color-mix(in srgb, var(--accent) 60%, #000);transition:transform .08s}
+button:active{transform:translateY(3px)}
+button.ghost{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tag{font-family:var(--display);font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.modes button{text-align:left;display:flex;flex-direction:column;gap:2px}
+.modes button small{font-family:var(--body);font-weight:400;font-size:.85rem;opacity:.85}
+.modes button.all{grid-column:1/-1;text-align:center;align-items:center}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--display);font-weight:600}
+.bar{height:12px;background:var(--chip);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:999px;transition:width .3s}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-family:var(--display);font-size:.8rem;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--muted)}
+.steps span.on{background:var(--accent);color:var(--accent-ink)} .steps span.done{background:var(--good-bg);color:var(--good)}
+.prompt{font-size:1.2rem}
+.statement{font-family:var(--display);font-weight:600;font-size:clamp(1.25rem,4vw,1.55rem);line-height:1.3;background:var(--bg);border-radius:14px;padding:16px 18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:var(--chip);color:var(--ink);box-shadow:0 4px 0 var(--line);font-size:1.15rem;padding:14px}
+button.ok{background:var(--good)!important;color:#fff!important} button.ko{background:var(--bad)!important;color:#fff!important}
+textarea.answer{width:100%;font-family:var(--body);font-size:1.15rem;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:5em;line-height:1.4}
+textarea.ok{border-color:var(--good);background:var(--good-bg)} textarea.ko{border-color:var(--bad);background:var(--bad-bg)}
+.concept{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,5vw,2.1rem);color:var(--accent)}
+/* art */
+.art-img{display:flex;justify-content:center;align-items:center;min-height:284px;background:var(--bg);border-radius:16px;padding:12px}
+.art-img img{max-width:min(260px,70vw);max-height:260px;border-radius:10px;box-shadow:0 4px 0 var(--line)}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zones button{display:flex;flex-direction:column;gap:2px;align-items:center;padding:14px 10px}
+.zones button small{font-family:var(--body);font-weight:400;font-size:.82rem;opacity:.9}
+.zones .gre{background:var(--gre);color:#fff;box-shadow:0 4px 0 color-mix(in srgb, var(--gre) 60%, #000)}
+.zones .rom{background:var(--rom);color:#fff;box-shadow:0 4px 0 color-mix(in srgb, var(--rom) 60%, #000)}
+.placed{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.placed div{border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;min-height:70px;align-content:flex-start}
+.placed div b{flex-basis:100%;font-family:var(--display);font-size:.85rem}
+.placed img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+/* matching */
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;align-items:start}
+.match .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.match button{text-align:left;font-size:.98rem;padding:10px 12px;background:var(--chip);color:var(--ink);box-shadow:0 3px 0 var(--line);line-height:1.3}
+.match .c button{font-size:1.05rem}
+.match button.sel{outline:3px solid var(--sun);outline-offset:1px}
+.match button.done{background:var(--good-bg)!important;color:var(--good)!important;box-shadow:none}
+.match button.flash{background:var(--bad)!important;color:#fff!important}
+.match button .n{display:inline-block;min-width:1.5em;font-family:var(--display);font-weight:700}
+/* ordering */
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:66px;border:2px dashed var(--line);border-radius:12px;padding:8px;align-items:stretch}
+.slots .empty{color:var(--muted);align-self:center;padding:0 6px}
+.slots.ok{border-color:var(--good);background:var(--good-bg)} .slots.ko{border-color:var(--bad);background:var(--bad-bg)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;background:var(--chip);color:var(--ink);box-shadow:0 3px 0 var(--line);font-size:1rem;min-width:88px}
+.tile img{width:84px;height:70px;object-fit:cover;border-radius:8px}
+.slots .tile{background:var(--accent);color:var(--accent-ink)}
+.slots .tile .pos{font-size:.75rem;opacity:.85}
+.puzzle{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;background:var(--line);padding:3px;border-radius:12px;aspect-ratio:900/610;width:100%}
+.puzzle .pc{padding:0;border-radius:4px;background-image:url(img/linea-tiempo.jpg);background-size:calc(var(--cols)*100%) calc(var(--rows)*100%);box-shadow:none;min-height:0;width:100%;height:100%}
+.puzzle .pc.sel{outline:4px solid var(--sun);outline-offset:-4px;filter:brightness(1.08)}
+.puzzle .pc.wrongpc{outline:4px solid var(--bad);outline-offset:-4px}
+.puzzle.solved{gap:0;padding:0;background:transparent;outline:4px solid var(--good);outline-offset:3px} .puzzle.solved .pc{border-radius:0}
+.puzzle.given{gap:0;padding:0;background:transparent}
+.reveal{background:var(--bg);border-radius:14px;padding:10px}
+.reveal img{width:100%;height:auto;border-radius:10px}
+.fb{border-radius:12px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--good-bg);color:var(--good)} .fb.ko{background:var(--bad-bg);color:var(--bad)}
+.fb small{display:block;font-weight:400;color:var(--ink);margin-top:2px}
+.score{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score .num{font-family:var(--display);font-weight:700;font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px} .stars svg{width:34px;height:34px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat div{border-radius:12px;padding:8px 14px;font-family:var(--display);font-weight:600}
+.stat .g{background:var(--good-bg);color:var(--good)} .stat .b{background:var(--bad-bg);color:var(--bad)}
+.bycat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.bycat div{background:var(--bg);border-radius:12px;padding:8px 12px;font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.bycat span{display:block;font-family:var(--body);font-weight:400;font-size:.85rem;color:var(--muted)}
+.miss{display:flex;flex-direction:column;gap:10px}
+.miss article{border-left:5px solid var(--bad);background:var(--bg);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.miss .q{font-weight:700} .miss .yours{color:var(--bad)} .miss .right{color:var(--good);font-weight:700}
+textarea.report{width:100%;min-height:240px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.45;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+details.rep summary{cursor:pointer;font-family:var(--display);font-weight:600;margin-top:4px}
+.replist{display:flex;flex-direction:column;gap:8px}
+.rep-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:8px 12px}
+.rep-row .info{min-width:0;font-variant-numeric:tabular-nums}
+.rep-row button{padding:7px 12px;font-size:.92rem}
+@media (max-width:520px){ .card{padding:16px} .match{grid-template-columns:1fr} .tile img{width:70px;height:58px} .tile{min-width:76px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.pop{animation:pop .25s ease-out}
+#confetti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <a class="back" href="../index.html">← Tots els jocs</a>
+    <h1>Grecia y <span>Roma</span></h1>
+    <button class="ghost" id="soundBtn" aria-pressed="true" type="button">Sonido: sí</button>
+  </header>
+
+  <section class="card" id="start">
+    <h2>La antigua Grecia y la antigua Roma</h2>
+    <p class="muted" style="margin:0">Repasa la hoja de estudio con cinco ejercicios. Cada vez que juegues, las preguntas y el orden cambian. Al final verás los aciertos, los fallos y el porqué.</p>
+    <div class="modes">
+      <button type="button" class="all" data-mode="all">Prueba completa (los 5 ejercicios)</button>
+      <button type="button" class="ghost" data-mode="tf">1 · Verdadero o falso<small>Todo el contenido de la hoja</small></button>
+      <button type="button" class="ghost" data-mode="def">2 · Define conceptos<small>5 conceptos</small></button>
+      <button type="button" class="ghost" data-mode="art">3 · El arte<small>¿Grecia o Roma?</small></button>
+      <button type="button" class="ghost" data-mode="match">4 · Relaciona<small>Conceptos y definiciones</small></button>
+      <button type="button" class="ghost" data-mode="time">5 · Línea del tiempo<small>Ordena y monta el puzle</small></button>
+    </div>
+  </section>
+
+  <section class="card" id="quiz" hidden>
+    <div class="steps" id="steps"></div>
+    <div class="hud"><span id="qCount"></span><span id="hudScore"></span></div>
+    <div class="bar"><i id="barFill" style="width:0%"></i></div>
+    <div class="tag" id="qType"></div>
+    <div id="qBody" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div id="fb" hidden></div>
+    <div class="row"><button type="button" id="checkBtn" hidden>Comprobar</button><button type="button" id="nextBtn" hidden>Siguiente</button></div>
+  </section>
+
+  <section class="card" id="results" hidden>
+    <h2 id="resTitle"></h2>
+    <div class="score">
+      <div class="num" id="resNum"></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="stars" id="resStars"></div>
+        <div class="stat"><div class="g" id="resOk"></div><div class="b" id="resKo"></div></div>
+      </div>
+    </div>
+    <div><div class="tag" style="margin-bottom:8px">Aciertos por ejercicio</div><div class="bycat" id="byCat"></div></div>
+    <div id="missBlock"><div class="tag" style="margin-bottom:8px">Fallos y por qué</div><div class="miss" id="missList"></div></div>
+    <div id="reportBlock" style="display:flex;flex-direction:column;gap:8px">
+      <div class="tag">Informe de la prueba</div>
+      <div class="row">
+        <button type="button" id="dlBtn">Descargar informe (.txt)</button>
+        <button type="button" class="ghost" id="copyBtn">Copiar informe</button>
+      </div>
+      <span class="small muted" id="dlMsg" aria-live="polite"></span>
+      <details class="rep"><summary>Ver el informe</summary><textarea class="report" id="reportText" readonly aria-label="Informe"></textarea></details>
+    </div>
+    <div class="row">
+      <button type="button" id="againBtn">Jugar otra vez (todo nuevo)</button>
+      <button type="button" class="ghost" id="homeBtn">Inicio</button>
+    </div>
+  </section>
+
+  <section class="card" id="reports" hidden>
+    <h2>Informes guardados</h2>
+    <p class="muted small" style="margin:0">Cada prueba terminada se guarda aquí automáticamente para que el profesor la pueda revisar. Los más nuevos primero.</p>
+    <div class="replist" id="repList"></div>
+    <span class="small muted" id="repMsg" aria-live="polite"></span>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plain=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zñ0-9 ]/g," ").replace(/\s+/g," ").trim();
+
+// ---------- 1 · true / false, grouped by topic of the worksheet ----------
+const TF={
+ "Las polis griegas":[
+  ["Las polis eran ciudades independientes, con sus propias leyes, gobierno y forma de vida.",true,"Cada polis era independiente: tenía sus leyes, su gobierno y su forma de vida."],
+  ["Todas las polis griegas tenían un único rey y las mismas leyes.",false,"Cada polis era independiente, con sus propias leyes y su propio gobierno."],
+  ["Las polis más conocidas eran Atenas (democrática) y Esparta (militar).",true,"Atenas era democrática y Esparta era militar."],
+  ["Esparta era la polis democrática y Atenas la militar.",false,"Al revés: Atenas era democrática y Esparta era militar."]],
+ "Los ciudadanos griegos":[
+  ["En Grecia solo los hombres nacidos en la polis eran ciudadanos con derecho a participar en la política.",true,"Solo los hombres nacidos en la polis eran ciudadanos."],
+  ["En Grecia las mujeres podían votar en las asambleas.",false,"Las mujeres, los esclavos y los extranjeros no podían votar ni tomar decisiones importantes."],
+  ["Los esclavos y los extranjeros no podían votar en las polis griegas.",true,"Las mujeres, los esclavos y los extranjeros no podían votar."]],
+ "Los filósofos":[
+  ["Los filósofos eran pensadores que pensaban sobre la vida, el conocimiento y el mundo.",true,"Los filósofos pensaban sobre la vida, el conocimiento y el mundo."],
+  ["Los filósofos griegos buscaban entender el porqué de las cosas.",true,"Buscaban entender el porqué de las cosas. Hoy aún usamos sus ideas."],
+  ["Los filósofos eran los soldados más fuertes de Esparta.",false,"Los filósofos eran pensadores, no soldados."],
+  ["Hoy ya no usamos ninguna idea de los filósofos griegos.",false,"Todavía hoy, en la educación y la ciencia, tenemos ideas de los filósofos griegos."]],
+ "Los Juegos Olímpicos":[
+  ["Los Juegos Olímpicos eran competiciones deportivas en honor al dios Zeus.",true,"Eran competiciones deportivas en honor a Zeus."],
+  ["Los Juegos Olímpicos se celebraban cada cuatro años en Olimpia.",true,"Se celebraban cada cuatro años en Olimpia."],
+  ["En los Juegos Olímpicos griegos participaban hombres y mujeres de todo el mundo.",false,"Solo participaban hombres griegos."],
+  ["Los ganadores de los Juegos Olímpicos recibían una medalla de oro.",false,"Los ganadores recibían una corona de olivo."],
+  ["Los ganadores de los Juegos Olímpicos recibían una corona de olivo.",true,"El premio era una corona de olivo."]],
+ "La mitología griega":[
+  ["La mitología griega explicaba el origen del mundo con historias de dioses y héroes.",true,"Explicaba el origen del mundo con historias de dioses y héroes."],
+  ["Los dioses griegos vivían en el Monte Olimpo y tenían poderes especiales.",true,"Vivían en el Monte Olimpo y tenían poderes especiales."],
+  ["Los dioses griegos vivían en las pirámides.",false,"Los dioses griegos vivían en el Monte Olimpo."],
+  ["Hércules y Perseo son héroes de la mitología griega.",true,"Hércules y Perseo vivían aventuras increíbles y enseñaban valores con sus hazañas."]],
+ "La democracia":[
+  ["La democracia nació en Atenas.",true,"En Atenas nació la democracia: los ciudadanos decidían en asambleas."],
+  ["La democracia nació en Esparta.",false,"La democracia nació en Atenas. Esparta era militar."],
+  ["En la democracia de Atenas los ciudadanos decidían en asambleas.",true,"Los ciudadanos decidían en asambleas."],
+  ["En Atenas los hombres podían votar, proponer leyes y ser elegidos para gobernar.",true,"Los hombres ciudadanos podían votar, proponer leyes y ser elegidos para gobernar."]],
+ "El arte griego":[
+  ["El Discóbolo, los templos con columnas y las ánforas pintadas son arte griego.",true,"Son imágenes de arte griego de la hoja."],
+  ["El Coliseo es un edificio de la antigua Grecia.",false,"El Coliseo es de Roma."]],
+ "La sociedad romana":[
+  ["La sociedad romana se dividía en patricios, plebeyos, libertos y esclavos.",true,"Patricios, plebeyos, libertos y esclavos."],
+  ["Los patricios eran los ricos y poderosos de Roma.",true,"Patricios = ricos y poderosos."],
+  ["Los plebeyos eran los más ricos de Roma.",false,"Los plebeyos eran la gente común. Los ricos y poderosos eran los patricios."],
+  ["Los libertos eran antiguos esclavos.",true,"Los libertos eran ex esclavos."],
+  ["En Roma las mujeres y los esclavos podían votar.",false,"Solo votaban los ciudadanos romanos libres. Las mujeres y los esclavos no tenían derechos políticos."]],
+ "La vida cotidiana en Roma":[
+  ["Los romanos ricos vivían en grandes casas llamadas domus.",true,"Los ricos vivían en domus."],
+  ["Los romanos pobres vivían en pisos pequeños llamados insulae.",true,"Los pobres vivían en insulae."],
+  ["La domus era el piso pequeño donde vivían los pobres.",false,"La domus era la gran casa de los ricos. Los pobres vivían en insulae."],
+  ["Los romanos usaban baños públicos, iban al teatro y al circo, y paseaban por los foros.",true,"Así era su vida cotidiana."]],
+ "La educación romana":[
+  ["En Roma solo los niños de familias ricas recibían educación.",true,"Solo los niños de familias ricas."],
+  ["En Roma todos los niños iban a la escuela, ricos y pobres.",false,"Solo los niños de familias ricas recibían educación."],
+  ["Los niños romanos aprendían a leer, escribir, contar y hablar en público.",true,"Eso es lo que aprendían."],
+  ["Las niñas romanas se educaban en casa para cuidar del hogar.",true,"Las niñas se educaban en casa."]],
+ "Ejércitos y gladiadores":[
+  ["El ejército romano era muy organizado y fuerte, y ayudó a conquistar muchos territorios.",true,"Era organizado y fuerte y conquistó muchos territorios."],
+  ["Los gladiadores eran esclavos o prisioneros que luchaban para entretener al pueblo.",true,"Luchaban en espectáculos, por ejemplo en el Coliseo."],
+  ["Los gladiadores eran los patricios más ricos de Roma.",false,"Los gladiadores eran esclavos o prisioneros."],
+  ["Los gladiadores luchaban en lugares como el Coliseo.",true,"El Coliseo es el lugar más famoso de sus luchas."]],
+ "La arquitectura romana":[
+  ["Los romanos hicieron carreteras, puentes, acueductos, teatros, termas y templos.",true,"Fueron grandes constructores."],
+  ["El Coliseo, el Panteón y los acueductos son ejemplos famosos de arquitectura romana.",true,"Son los ejemplos famosos de la hoja."],
+  ["Los acueductos son construcciones de Mesopotamia.",false,"Los acueductos son construcciones romanas."]],
+ "El comercio romano":[
+  ["Roma tenía un comercio muy activo por tierra y por mar.",true,"Comerciaban por tierra y por mar."],
+  ["Los romanos no usaban monedas.",false,"Los romanos usaban monedas."],
+  ["Los romanos intercambiaban vino, aceite, telas, cereales y metales.",true,"Esos eran los productos que intercambiaban."],
+  ["Gracias a sus caminos y puertos, transportaban productos a todo el imperio.",true,"Caminos y puertos les permitían llevar bienes a todo el imperio."]],
+ "La religión romana":[
+  ["Al principio los romanos adoraban a muchos dioses, parecidos a los griegos.",true,"Adoraban a muchos dioses: Júpiter, Marte, Venus..."],
+  ["Júpiter, Marte y Venus eran dioses romanos.",true,"Son dioses romanos, parecidos a los griegos."],
+  ["Los romanos siempre creyeron en un solo dios.",false,"Al principio tenían muchos dioses. Más tarde adoptaron el cristianismo."],
+  ["Más tarde, los romanos adoptaron el cristianismo como religión.",true,"Más tarde adoptaron el cristianismo."]],
+ "El arte romano":[
+  ["El Coliseo, el Panteón, los mosaicos y la loba con Rómulo y Remo son arte romano.",true,"Son imágenes de arte romano de la hoja."],
+  ["El Partenón, un templo con columnas, es de la antigua Roma.",false,"El templo griego con columnas (Partenón) es de Grecia. El Panteón sí es romano."]],
+ "Grecia y Roma":[
+  ["Grecia es más antigua que Roma.",true,"En la línea del tiempo, primero Grecia y después Roma."],
+  ["Roma termina en el 476 dC, al final de la Edad Antigua.",true,"La Edad Antigua termina en el 476 dC."],
+  ["Los dioses romanos eran muy diferentes de los griegos.",false,"Los dioses romanos eran parecidos a los griegos."]],
+};
+function buildTF(){
+  const topics=Object.keys(TF), qs=[];
+  topics.forEach(t=>{ const [s,a,e]=pick(TF[t]); qs.push({part:"tf",topic:t,s,a,e}); });   // one per topic: the whole worksheet
+  const rest=shuffle(topics.flatMap(t=>TF[t].map(x=>({t,x})))).filter(o=>!qs.some(q=>q.s===o.x[0])).slice(0,2);
+  rest.forEach(o=>qs.push({part:"tf",topic:o.t,s:o.x[0],a:o.x[1],e:o.x[2]}));
+  return shuffle(qs);
+}
+
+// ---------- 2 · define concepts (checked by key ideas) ----------
+// each "ok" is a list of alternatives; an alternative is a list of groups; every group needs one of its words
+const DEF=[
+ {c:"Polis",m:"Ciudad independiente de la antigua Grecia, con sus propias leyes, gobierno y forma de vida.",ok:[[["ciudad"],["independ","propi","ley","gobier","sola"]],[["ciudad"],["grieg","grecia"]]],need:"que era una ciudad griega independiente, con sus propias leyes"},
+ {c:"Democracia",m:"Forma de gobierno nacida en Atenas: los ciudadanos decidían en asambleas, votaban y proponían leyes.",ok:[[["vot","decid","asamblea","elig","elegi","pueblo","ciudadan"]]],need:"que los ciudadanos decidían y votaban"},
+ {c:"Filósofo",m:"Pensador que pensaba sobre la vida, el conocimiento y el mundo, y buscaba entender el porqué de las cosas.",ok:[[["pens","piens","porque","entender","conocim","sabio","reflex"]]],need:"que era un pensador que buscaba entender el porqué de las cosas"},
+ {c:"Juegos Olímpicos",m:"Competiciones deportivas en honor a Zeus que se celebraban cada cuatro años en Olimpia.",ok:[[["compet","deport","juego","carrera","atlet"]]],need:"que eran competiciones deportivas en honor a Zeus"},
+ {c:"Mitología",m:"Historias de dioses y héroes que explicaban el origen del mundo.",ok:[[["histori","cuento","leyenda","relato","mito"],["dios","heroe","origen","mundo"]]],need:"que son historias de dioses y héroes"},
+ {c:"Monte Olimpo",m:"La montaña donde vivían los dioses griegos.",ok:[[["dios"],["viv","casa","hogar","montan","monte"]]],need:"que es donde vivían los dioses griegos"},
+ {c:"Héroe",m:"Personaje de la mitología, como Hércules o Perseo, que vivía aventuras increíbles y enseñaba valores.",ok:[[["aventur","hazan","valor","valient","fuerte","hercules","perseo","salv"]]],need:"que vivía aventuras increíbles y enseñaba valores"},
+ {c:"Ciudadano",m:"Persona con derecho a participar en la política. En Grecia, solo los hombres nacidos en la polis.",ok:[[["vot","politic","derecho","particip","decid"]]],need:"que tenía derecho a participar en la política y votar"},
+ {c:"Patricios",m:"Los romanos ricos y poderosos.",ok:[[["rico","poder","noble","dinero"]]],need:"que eran los romanos ricos y poderosos"},
+ {c:"Plebeyos",m:"La gente común de Roma.",ok:[[["comun","normal","pobre","pueblo","corriente","sencill"]]],need:"que eran la gente común"},
+ {c:"Libertos",m:"Antiguos esclavos que habían conseguido la libertad.",ok:[[["esclav","libert","libre"]]],need:"que eran antiguos esclavos"},
+ {c:"Domus",m:"Gran casa donde vivían los romanos ricos.",ok:[[["casa","vivienda","hogar","mansion"]]],need:"que era la casa grande de los ricos"},
+ {c:"Insulae",m:"Pisos pequeños donde vivían los romanos pobres.",ok:[[["piso","casa","vivienda","edificio","bloque","apartament"]]],need:"que eran los pisos pequeños de los pobres"},
+ {c:"Gladiador",m:"Esclavo o prisionero que luchaba en espectáculos para entretener al pueblo, por ejemplo en el Coliseo.",ok:[[["lucha","pelea","combat","espada"]]],need:"que luchaba en espectáculos para entretener al pueblo"},
+ {c:"Acueducto",m:"Construcción romana para llevar el agua a las ciudades.",ok:[[["agua"]]],need:"que sirve para llevar agua"},
+ {c:"Cristianismo",m:"La religión que los romanos adoptaron más tarde, después de adorar a muchos dioses.",ok:[[["religion","creer","cree","dios","jesus","cristo","iglesia"]]],need:"que es la religión que adoptaron más tarde"},
+];
+function defCheck(text,d){
+  const t=plain(text); if(t.length<3) return false;
+  return d.ok.some(alt=>alt.every(group=>group.some(w=>t.includes(w))));
+}
+function buildDef(){ return shuffle(DEF).slice(0,5).map(d=>({part:"def",d})); }
+
+// ---------- 3 · art: ancient Greece or ancient Rome ----------
+const ART=[
+ {img:"img/grecia-discobolo.jpg",civ:"gre",name:"Escultura de un atleta (Discóbolo)",why:"El Discóbolo, un atleta lanzando el disco, es una escultura de la antigua Grecia."},
+ {img:"img/grecia-templo.jpg",civ:"gre",name:"Templo con columnas",why:"Este templo con columnas, como el Partenón, es de la antigua Grecia."},
+ {img:"img/grecia-anfora.jpg",civ:"gre",name:"Ánfora pintada",why:"Las ánforas (vasijas) con figuras negras sobre fondo naranja son de la antigua Grecia."},
+ {img:"img/grecia-pintura.jpg",civ:"gre",name:"Cerámica con figuras rojas",why:"La cerámica con figuras naranjas sobre fondo negro es de la antigua Grecia."},
+ {img:"img/roma-coliseo.jpg",civ:"rom",name:"Coliseo",why:"El Coliseo, donde luchaban los gladiadores, es de la antigua Roma."},
+ {img:"img/roma-mosaico.jpg",civ:"rom",name:"Mosaico",why:"Los mosaicos hechos con piedrecitas de colores son arte de la antigua Roma."},
+ {img:"img/roma-panteon.jpg",civ:"rom",name:"Panteón",why:"El Panteón es un templo famoso de la antigua Roma."},
+ {img:"img/roma-loba.jpg",civ:"rom",name:"Loba con Rómulo y Remo",why:"La loba que amamanta a Rómulo y Remo, fundadores de Roma, es de la antigua Roma."},
+];
+const CIV={gre:"Antigua Grecia",rom:"Antigua Roma"};
+function buildArt(){ return shuffle(ART).map(a=>({part:"art",a})); }
+
+// ---------- 4 · match concepts with definitions ----------
+const PAIRS=[
+ ["Polis","Ciudad griega independiente, con sus propias leyes."],["Democracia","Los ciudadanos deciden en asambleas. Nació en Atenas."],
+ ["Esparta","Polis griega militar."],["Filósofo","Pensador que busca el porqué de las cosas."],
+ ["Juegos Olímpicos","Competiciones en honor a Zeus, cada cuatro años."],["Corona de olivo","Premio de los ganadores olímpicos."],
+ ["Monte Olimpo","Lugar donde vivían los dioses griegos."],["Hércules","Héroe de la mitología griega."],
+ ["Patricios","Romanos ricos y poderosos."],["Plebeyos","Gente común de Roma."],
+ ["Libertos","Antiguos esclavos."],["Domus","Gran casa de los romanos ricos."],
+ ["Insulae","Pisos pequeños de los romanos pobres."],["Gladiador","Esclavo o prisionero que luchaba en el Coliseo."],
+ ["Acueducto","Construcción romana que lleva el agua."],["Júpiter","Dios romano, parecido a Zeus."],
+ ["Cristianismo","Religión que los romanos adoptaron más tarde."],
+];
+function buildMatch(){ return shuffle(PAIRS).slice(0,6).map(([c,d])=>({part:"match",c,d})); }
+
+// ---------- 5 · timeline ----------
+const TIME=[
+ {id:"etapas",prompt:"Ordena las etapas de la historia, de la más antigua a la más moderna.",
+  items:[{t:"Prehistoria",img:"img/tl-prehistoria.jpg"},{t:"Edad Antigua"},{t:"Edad Media",img:"img/tl-edad-media.jpg"}],
+  why:"Primero la Prehistoria, después la Edad Antigua (del 3000 aC al 476 dC) y luego la Edad Media."},
+ {id:"civ",prompt:"Ordena las civilizaciones según cuándo aparecen en la línea del tiempo.",
+  items:[{t:"Mesopotamia",img:"img/tl-mesopotamia.jpg"},{t:"Egipto",img:"img/tl-egipto.jpg"},{t:"Grecia",img:"img/tl-grecia.jpg"},{t:"Roma",img:"img/tl-roma.jpg"}],
+  why:"Mesopotamia empieza hacia el 3000 aC, poco después Egipto, más tarde Grecia y la última es Roma, que llega hasta el 476 dC."},
+ {id:"fechas",prompt:"Ordena las fechas de la línea del tiempo, de la más antigua a la más moderna.",
+  items:[{t:"3000 aC"},{t:"2000 aC"},{t:"1000 aC"},{t:"0"},{t:"476 dC"}],
+  why:"Antes de Cristo, cuanto más grande es el número, más antiguo es: 3000 aC, 2000 aC, 1000 aC, el año 0 y después 476 dC."},
+];
+const PZ={cols:4,rows:3};
+function buildTime(){
+  const n=PZ.cols*PZ.rows; let order;
+  do{ order=shuffle(Array.from({length:n},(_,i)=>i)); }while(order.filter((p,i)=>p===i).length>2);
+  return [...TIME.map(t=>({part:"time",t,tiles:shuffleNot(t.items)})), {part:"time",t:{id:"puzzle",prompt:"Monta el puzle de la línea del tiempo."},order,moves:0,checks:0}];
+}
+function shuffleNot(a){ let s,n=0; do{ s=shuffle(a); n++; }while(s.every((x,i)=>x===a[i]) && n<30); return s; }
+
+const PARTS={tf:"Verdadero o falso",def:"Define conceptos",art:"El arte",match:"Relaciona",time:"Línea del tiempo"};
+
+// ---------- sound ----------
+let sound=true; try{ if(localStorage.getItem("ea-sound")==="off") sound=false; }catch(e){}
+const setSoundBtn=()=>{ $("soundBtn").textContent="Sonido: "+(sound?"sí":"no"); $("soundBtn").setAttribute("aria-pressed",String(sound)); };
+setSoundBtn();
+$("soundBtn").onclick=()=>{ sound=!sound; setSoundBtn(); try{localStorage.setItem("ea-sound",sound?"on":"off")}catch(e){} };
+let actx=null;
+function beep(ok){ if(!sound) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t=actx.currentTime;
+  (ok?[660,880]:[300,220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t+i*0.11);g.gain.exponentialRampToValueAtTime(ok?0.18:0.08,t+i*0.11+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.11+0.16);
+  o.connect(g).connect(actx.destination);o.start(t+i*0.11);o.stop(t+i*0.11+0.18);}); }catch(e){} }
+
+// ---------- game flow ----------
+// the matching exercise is one screen with 6 pairs; each pair counts as one answer
+let steps=[], si=0, results=[], streak=0, answered=false, mode="all", partsIn=[], built=[];
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ mode=b.dataset.mode; startRound(); });
+$("againBtn").onclick=startRound;
+$("homeBtn").onclick=()=>{ $("results").hidden=true; $("start").hidden=false; $("reports").hidden=false; };
+function startRound(){
+  const B={tf:buildTF,def:buildDef,art:buildArt,time:buildTime};
+  const order= mode==="all" ? ["tf","def","art","match","time"] : [mode];
+  steps=[]; order.forEach(p=>{ if(p==="match") steps.push({part:"match",pairs:buildMatch()}); else steps.push(...B[p]()); });
+  partsIn=order; si=0; results=[]; streak=0;
+  ["start","results","reports"].forEach(i=>$(i).hidden=true); $("quiz").hidden=false; render();
+}
+const totalAnswers=()=>steps.reduce((n,s)=>n+(s.part==="match"?s.pairs.length:1),0);
+const doneAnswers=()=>steps.slice(0,si).reduce((n,s)=>n+(s.part==="match"?s.pairs.length:1),0);
+function hud(){ $("hudScore").textContent=`Aciertos: ${results.filter(r=>r.ok).length} · Racha: ${streak}`; }
+function render(){
+  const q=steps[si]; answered=false;
+  $("steps").hidden=partsIn.length<2;
+  $("steps").innerHTML=partsIn.map((p,i)=>`<span class="${p===q.part?"on":partsIn.indexOf(q.part)>i?"done":""}">${i+1} · ${PARTS[p]}</span>`).join("");
+  $("qCount").textContent=`Pregunta ${doneAnswers()+1} de ${totalAnswers()}`;
+  $("barFill").style.width=(doneAnswers()/totalAnswers()*100)+"%";
+  $("qType").textContent=PARTS[q.part]; $("fb").hidden=true; $("nextBtn").hidden=true; $("checkBtn").hidden=true; hud();
+  const B=$("qBody");
+  if(q.part==="tf"){
+    B.innerHTML=`<div class="prompt">¿Verdadero o falso?</div><div class="statement"></div>
+      <div class="opts"><button type="button" data-v="1">Verdadero</button><button type="button" data-v="0">Falso</button></div>`;
+    B.querySelector(".statement").textContent=q.s;
+    B.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>gradeTF(b));
+  } else if(q.part==="def"){
+    B.innerHTML=`<div class="prompt">Explica con tus palabras qué es:</div><div class="concept">${esc(q.d.c)}</div>
+      <textarea class="answer" id="ans" rows="3" spellcheck="false" aria-label="Tu definición"></textarea>`;
+    $("checkBtn").hidden=false; setTimeout(()=>$("ans").focus(),30);
+  } else if(q.part==="art"){
+    const placed=results.filter(r=>r.part==="art");
+    B.innerHTML=`<div class="prompt">¿A qué civilización pertenece esta obra de arte?</div>
+      <div class="art-img"><img src="${q.a.img}" alt="Obra de arte de la Edad Antigua"></div>
+      <div class="zones"><button type="button" class="gre" data-c="gre">Antigua Grecia<small>polis, filósofos y Juegos Olímpicos</small></button>
+        <button type="button" class="rom" data-c="rom">Antigua Roma<small>Coliseo, gladiadores y acueductos</small></button></div>
+      <div class="placed"><div><b>Antigua Grecia</b>${placed.filter(r=>r.civ==="gre").map(r=>`<img src="${r.img}" alt="">`).join("")}</div>
+        <div><b>Antigua Roma</b>${placed.filter(r=>r.civ==="rom").map(r=>`<img src="${r.img}" alt="">`).join("")}</div></div>`;
+    B.querySelectorAll(".zones button").forEach(b=>b.onclick=()=>gradeArt(b));
+  } else if(q.part==="match"){
+    renderMatch(q);
+  } else if(q.t.id==="puzzle"){
+    renderPuzzle(q);
+  } else {
+    built=[];
+    B.innerHTML=`<div class="prompt">${esc(q.t.prompt)}</div><p class="small muted" style="margin:0">Toca las tarjetas en orden. Toca una tarjeta colocada para quitarla.</p>
+      <div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>
+      <div class="row"><button type="button" class="ghost" id="clearBtn">Borrar</button></div>`;
+    $("clearBtn").onclick=()=>{ if(answered) return; built=[]; drawTiles(); };
+    drawTiles(); $("checkBtn").hidden=false;
+  }
+}
+function tileHtml(it,extra){ return `${it.img?`<img src="${it.img}" alt="">`:""}<span>${esc(it.t)}</span>${extra||""}`; }
+function drawTiles(){
+  const q=steps[si];
+  $("slots").innerHTML= built.length ? built.map((ti,pos)=>`<button type="button" class="tile" data-pos="${pos}">${tileHtml(q.tiles[ti],`<span class="pos">${pos+1}º</span>`)}</button>`).join("") : `<span class="empty">Toca las tarjetas en orden…</span>`;
+  $("tiles").innerHTML=q.tiles.map((it,i)=> built.includes(i)?"":`<button type="button" class="tile" data-i="${i}">${tileHtml(it)}</button>`).join("");
+  $("tiles").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(answered) return; built.push(+b.dataset.i); drawTiles(); });
+  $("slots").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(answered) return; built.splice(+b.dataset.pos,1); drawTiles(); });
+}
+$("checkBtn").onclick=()=>{ const q=steps[si]; if(q.part==="def") gradeDef(); else if(q.part==="time") gradeTime(); };
+
+function feedback(ok,okText,why){
+  const fb=$("fb"); fb.hidden=false; fb.className="fb pop "+(ok?"ok":"ko");
+  fb.innerHTML= ok? `${pick(["¡Muy bien!","¡Perfecto!","¡Genial!","¡Eres un crack!","¡Correcto!"])}${streak>=3?` ¡${streak} seguidas!`:""}<small>${okText}</small>` : `¡Ups! No es correcto.<small>${why}</small>`;
+  $("checkBtn").hidden=true; $("nextBtn").hidden=false; $("nextBtn").textContent= si===steps.length-1? "Ver el resultado":"Siguiente";
+  setTimeout(()=>$("nextBtn").focus(),20); hud();
+}
+function record(r){ streak= r.ok? streak+1 : 0; results.push(r); beep(r.ok); }
+
+function gradeTF(el){
+  if(answered) return; answered=true; const q=steps[si], v=el.dataset.v==="1", ok= v===q.a;
+  $("qBody").querySelectorAll(".opts button").forEach(b=>{ b.disabled=true; const bv=b.dataset.v==="1"; if(bv===q.a) b.classList.add("ok"); else if(b===el) b.classList.add("ko"); });
+  record({ok,part:"tf",asked:q.s,yours:v?"Verdadero":"Falso",right:q.a?"Verdadero":"Falso",why:ok?"":q.e,topic:q.topic});
+  feedback(ok,esc(q.e),esc(q.e));
+}
+function gradeDef(){
+  if(answered) return; const q=steps[si], el=$("ans"), val=el.value.trim();
+  answered=true; const ok=defCheck(val,q.d); el.classList.add(ok?"ok":"ko"); el.readOnly=true;
+  const why= !val ? `No has escrito nada. Una buena definición: ${q.d.m}` : `Te ha faltado decir ${q.d.need}. Una buena definición: ${q.d.m}`;
+  record({ok,part:"def",asked:`Define: ${q.d.c}`,yours:val||"(vacío)",right:q.d.m,why:ok?"":why});
+  feedback(ok,`Una definición completa: ${esc(q.d.m)}`,esc(why));
+}
+function gradeArt(el){
+  if(answered) return; answered=true; const q=steps[si], c=el.dataset.c, ok= c===q.a.civ;
+  $("qBody").querySelectorAll(".zones button").forEach(b=>{ b.disabled=true; if(b.dataset.c===q.a.civ) b.classList.add("ok"); else if(b===el) b.classList.add("ko"); });
+  record({ok,part:"art",asked:`Obra de arte: ${q.a.name}`,yours:CIV[c],right:CIV[q.a.civ],why:ok?"":q.a.why,civ:q.a.civ,img:q.a.img});
+  feedback(ok,`${esc(q.a.name)}. ${esc(q.a.why)}`,esc(q.a.why));
+}
+function gradeTime(){
+  if(answered) return; const q=steps[si];
+  if(built.length<q.tiles.length){ const fb=$("fb"); fb.hidden=false; fb.className="fb ko"; fb.innerHTML=`Te faltan tarjetas.<small>Coloca todas las tarjetas antes de comprobar.</small>`; return; }
+  answered=true;
+  const got=built.map(i=>q.tiles[i].t), right=q.t.items.map(x=>x.t), ok=got.every((t,i)=>t===right[i]);
+  $("slots").classList.add(ok?"ok":"ko");
+  record({ok,part:"time",asked:q.t.prompt,yours:got.join(" → "),right:right.join(" → "),why:ok?"":q.t.why});
+  feedback(ok,esc(right.join(" → ")),`El orden correcto es: ${esc(right.join(" → "))}. ${esc(q.t.why)}`);
+}
+// puzzle: tap two pieces to swap them
+let pzSel=null;
+function renderPuzzle(q){
+  pzSel=null;
+  $("qBody").innerHTML=`<div class="prompt">Monta el puzle de la línea del tiempo de tu hoja.</div>
+    <p class="small muted" style="margin:0">Toca una pieza y después otra para cambiarlas de sitio. Fíjate en las fechas, los colores de cada civilización y los niños de arriba.</p>
+    <div class="puzzle" id="puzzle" style="--cols:${PZ.cols};--rows:${PZ.rows}"></div>
+    <div class="row"><span class="small muted" id="pzInfo"></span></div>
+    <div class="row"><button type="button" class="ghost" id="pzCheck">¿Lo tengo bien?</button><button type="button" class="ghost" id="pzGive">Ver la solución</button></div>`;
+  drawPuzzle(q);
+  $("pzCheck").onclick=()=>{ if(answered) return; q.checks++; const bad=[...$("puzzle").children].filter((el,i)=>q.order[i]!==i);
+    bad.forEach(el=>{ el.classList.add("wrongpc"); setTimeout(()=>el.classList.remove("wrongpc"),900); });
+    $("pzInfo").textContent = bad.length ? `Hay ${bad.length} piezas fuera de su sitio (se marcan en rojo un momento).` : ""; };
+  $("pzGive").onclick=()=>{ if(answered) return; q.order=q.order.map((_,i)=>i); drawPuzzle(q); puzzleDone(q,true); };
+}
+function drawPuzzle(q){
+  const P=$("puzzle"); P.innerHTML="";
+  q.order.forEach((piece,pos)=>{
+    const c=piece%PZ.cols, r=Math.floor(piece/PZ.cols);
+    const b=document.createElement("button"); b.type="button"; b.className="pc"+(pzSel===pos?" sel":""); b.setAttribute("aria-label",`Pieza en la posición ${pos+1}`);
+    b.style.backgroundPosition=`${c*100/(PZ.cols-1)}% ${r*100/(PZ.rows-1)}%`;
+    b.onclick=()=>{ if(answered) return;
+      if(pzSel===null){ pzSel=pos; drawPuzzle(q); return; }
+      if(pzSel!==pos){ [q.order[pzSel],q.order[pos]]=[q.order[pos],q.order[pzSel]]; q.moves++; }
+      pzSel=null; drawPuzzle(q);
+      if(q.order.every((p,i)=>p===i)) puzzleDone(q,false); };
+    P.append(b);
+  });
+  $("pzInfo") && ($("pzInfo").textContent=`Movimientos: ${q.moves}`);
+}
+function puzzleDone(q,gaveUp){
+  answered=true; $("puzzle").classList.add(gaveUp?"given":"solved");
+  $("pzCheck").hidden=true; $("pzGive").hidden=true;
+  record({ok:!gaveUp,part:"time",asked:"Puzle de la línea del tiempo",yours: gaveUp?`No lo terminó (pidió la solución tras ${q.moves} movimientos)`:`Montado en ${q.moves} movimientos`,right:"Línea del tiempo montada",
+    why: gaveUp?"Ha pedido ver la solución. Orden: Prehistoria, Edad Antigua (Mesopotamia, Egipto, Grecia y Roma, del 3000 aC al 476 dC) y Edad Media.":""});
+  feedback(!gaveUp,`¡Puzle completado en ${q.moves} movimientos! Mesopotamia, Egipto, Grecia y Roma, del 3000 aC al 476 dC.`,"Aquí tienes la línea del tiempo montada. Fíjate en el orden: Mesopotamia, Egipto, Grecia y Roma, del 3000 aC al 476 dC.");
+}
+
+// matching: tap a concept, then its definition
+let mSel=null, mDone=new Set(), mTried=new Set();
+function renderMatch(q){
+  mSel=null; mDone=new Set(); mTried=new Set();
+  const defs=shuffle(q.pairs.map((p,i)=>i));
+  $("qBody").innerHTML=`<div class="prompt">Toca un concepto y después su definición.</div>
+    <div class="match"><div class="col c">${q.pairs.map((p,i)=>`<button type="button" data-c="${i}">${esc(p.c)}</button>`).join("")}</div>
+    <div class="col d">${defs.map(i=>`<button type="button" data-d="${i}">${esc(q.pairs[i].d)}</button>`).join("")}</div></div>`;
+  $("qBody").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ if(mDone.has(+b.dataset.c)) return;
+    $("qBody").querySelectorAll("[data-c]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); mSel=+b.dataset.c; });
+  $("qBody").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>matchTry(q,b));
+}
+function matchTry(q,b){
+  const d=+b.dataset.d; if(mSel===null){ $("fb").hidden=false; $("fb").className="fb ko"; $("fb").innerHTML="Primero toca un concepto.<small>Después toca la definición que le corresponde.</small>"; return; }
+  if(mDone.has(d)) return;
+  const c=mSel, cBtn=$("qBody").querySelector(`[data-c="${c}"]`), p=q.pairs[c];
+  if(d===c){
+    mDone.add(c); cBtn.classList.remove("sel"); cBtn.classList.add("done"); b.classList.add("done"); cBtn.disabled=b.disabled=true;
+    if(!mTried.has(c)){ record({ok:true,part:"match",asked:`Relaciona: ${p.c}`,yours:p.d,right:p.d,why:""}); }
+    $("fb").hidden=false; $("fb").className="fb ok"; $("fb").innerHTML=`¡Bien!<small>${esc(p.c)}: ${esc(p.d)}</small>`;
+  } else {
+    b.classList.add("flash"); setTimeout(()=>b.classList.remove("flash"),500);
+    if(!mTried.has(c)){ mTried.add(c); record({ok:false,part:"match",asked:`Relaciona: ${p.c}`,yours:q.pairs[d].d,right:p.d,why:`«${q.pairs[d].d}» es la definición de «${q.pairs[d].c}». ${p.c}: ${p.d}`}); }
+    $("fb").hidden=false; $("fb").className="fb ko"; $("fb").innerHTML=`Esa no es.<small>«${esc(q.pairs[d].d)}» corresponde a otro concepto. Prueba otra vez.</small>`;
+  }
+  mSel=null; hud();
+  if(mDone.size===q.pairs.length){ answered=true; $("nextBtn").hidden=false; $("nextBtn").textContent= si===steps.length-1? "Ver el resultado":"Siguiente"; setTimeout(()=>$("nextBtn").focus(),20); }
+}
+$("nextBtn").onclick=()=>{ si++; if(si>=steps.length) finish(); else render(); };
+
+// ---------- results ----------
+const STAR=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${f?"var(--sun)":"var(--chip)"}" stroke="var(--line)" stroke-width="1"/></svg>`;
+function finish(){
+  $("quiz").hidden=true; $("results").hidden=false;
+  const ok=results.filter(r=>r.ok), ko=results.filter(r=>!r.ok), pct=Math.round(ok.length/results.length*100);
+  const stars=pct>=95?3:pct>=75?2:pct>=50?1:0;
+  $("resTitle").textContent= pct===100?"¡Perfecto! Dominas Grecia y Roma.":pct>=75?"¡Muy bien! Ya casi lo tienes.":pct>=50?"Buen trabajo, pero hay que repasar.":"Hay que practicar un poco más.";
+  $("resNum").textContent=`${ok.length}/${results.length}`;
+  $("resStars").innerHTML=[0,1,2].map(i=>STAR(i<stars)).join("");
+  $("resOk").textContent=`${ok.length} aciertos`; $("resKo").textContent=`${ko.length} fallos`;
+  $("byCat").innerHTML=partsIn.map(p=>{ const r=results.filter(x=>x.part===p); return `<div>${r.filter(x=>x.ok).length}/${r.length}<span>${PARTS[p]}</span></div>`; }).join("");
+  $("missBlock").hidden=!ko.length; $("missList").innerHTML="";
+  ko.forEach(r=>{ const a=document.createElement("article");
+    a.innerHTML=`<span class="tag" style="color:var(--muted)">${PARTS[r.part]}</span><span class="q"></span><span>Tu respuesta: <span class="yours"></span></span><span>Correcto: <span class="right"></span></span><span class="small"></span>`;
+    a.querySelector(".q").textContent=r.asked; a.querySelector(".yours").textContent=r.yours; a.querySelector(".right").textContent=r.right; a.querySelector(".small").textContent="Por qué: "+r.why;
+    $("missList").append(a); });
+  buildReport(); saveReport();
+  if(pct>=75) confetti(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ---------- report: saved and downloaded automatically ----------
+const KEY="reports-informe-grecia-roma";
+const stamp=()=>{ const d=new Date(),p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+const dlMsg=t=>{ $("dlMsg").textContent=t; };
+function buildReport(){
+  const ok=results.filter(r=>r.ok).length, n=results.length, pct=Math.round(ok/n*100), title="GRECIA Y ROMA - INFORME";
+  const L=[title,"=".repeat(title.length),"Fecha: "+new Date().toLocaleString("es-ES"),"",
+    `Resultado: ${ok} de ${n} aciertos (${pct}%)`,`Nota: ${(ok/n*10).toFixed(1).replace(".",",")} / 10`,
+    `Aciertos: ${ok} · Fallos: ${n-ok}`,`Valoración: ${$("resTitle").textContent}`,"","ACIERTOS POR EJERCICIO","----------------------"];
+  partsIn.forEach(p=>{ const r=results.filter(x=>x.part===p); L.push(`${PARTS[p]}: ${r.filter(x=>x.ok).length} de ${r.length}`); });
+  if(results.some(r=>r.part==="def")) L.push("","Nota para el profesor: las definiciones se corrigen buscando las ideas clave. Conviene revisar el texto que ha escrito el alumno.");
+  L.push("","PREGUNTAS Y RESPUESTAS","----------------------");
+  results.forEach((r,i)=>{ L.push(`${i+1}. [${PARTS[r.part]}] ${r.asked}`,`   Su respuesta: ${r.yours}`,`   Correcto: ${r.right}`,`   Resultado: ${r.ok?"ACIERTO":"FALLO"}`);
+    if(!r.ok) L.push(`   Por qué: ${r.why}`); L.push(""); });
+  $("reportText").value=L.join("\n");
+}
+function saveFile(name,text){
+  const url=URL.createObjectURL(new Blob(["﻿"+String(text).replace(/\r?\n/g,"\r\n")],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+const loadLocal=()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; } };
+function saveReport(){
+  const ok=results.filter(r=>r.ok).length, n=results.length, file=`informe-grecia-roma_${stamp()}.txt`;
+  const data={id:String(Date.now()),game:"Grecia y Roma",at:new Date().toISOString(),correct:ok,total:n,pct:Math.round(ok/n*100),
+    grade:(ok/n*10).toFixed(1).replace(".",","),valuation:$("resTitle").textContent,file,text:$("reportText").value};
+  try{ const list=loadLocal(); list.unshift(data); localStorage.setItem(KEY,JSON.stringify(list.slice(0,50))); }catch(e){}
+  renderReports();
+  try{ saveFile(file,data.text); dlMsg("Informe guardado en «Informes guardados» y descargado automáticamente en la carpeta de Descargas."); }
+  catch(e){ dlMsg("El informe se ha guardado en «Informes guardados». Si no se ha descargado, usa «Descargar informe»."); }
+}
+$("dlBtn").onclick=()=>saveFile(`informe-grecia-roma_${stamp()}.txt`,$("reportText").value);
+$("copyBtn").onclick=()=>{
+  const t=$("reportText");
+  const fallback=()=>{ t.closest("details").open=true; t.focus(); t.select(); dlMsg("Texto seleccionado: pulsa Ctrl+C para copiarlo."); };
+  try{ navigator.clipboard.writeText(t.value).then(()=>dlMsg("Informe copiado."),fallback); }catch(e){ fallback(); }
+};
+function renderReports(){
+  const L=$("repList"), list=loadLocal();
+  if(!list.length){ L.innerHTML='<span class="muted">Todavía no hay informes. Cuando termines una prueba, aparecerá aquí.</span>'; return; }
+  L.innerHTML="";
+  list.forEach(r=>{
+    const row=document.createElement("div"); row.className="rep-row";
+    const info=document.createElement("div"); info.className="info";
+    info.textContent=`${new Date(r.at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})} · ${r.correct}/${r.total} (${r.pct}%) · Nota ${r.grade}`;
+    const btns=document.createElement("div"); btns.className="row";
+    const b1=document.createElement("button"); b1.type="button"; b1.className="ghost"; b1.textContent="Descargar"; b1.onclick=()=>saveFile(r.file||"informe.txt",String(r.text||""));
+    const b2=document.createElement("button"); b2.type="button"; b2.className="ghost"; b2.textContent="Copiar";
+    b2.onclick=()=>{ try{ navigator.clipboard.writeText(String(r.text||"")).then(()=>{$("repMsg").textContent="Informe copiado.";},()=>{$("repMsg").textContent="No se ha podido copiar.";}); }catch(e){} };
+    btns.append(b1,b2); row.append(info,btns); L.append(row);
+  });
+}
+renderReports(); $("reports").hidden=false;
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=$("confetti"),x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#e0a82e","#1f4e9c","#2f8a5f","#c98a1a","#c7362f"];
+  const ps=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.28,s:5+Math.random()*6,c:pick(cols)}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+    if(++t<220)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();
+}
+</script>
+</body>
+</html>
